@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIM Hotel Nusantara</title>
+<style>
+:root{--navy:#1f3a5f;--blue:#1f6fd1;--bg:#f4f7fb;--line:#d5dde8;--ok:#2e8b57;--bad:#c0392b;--warn:#d68910;--mut:#6b7788}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#1c2733;font-size:14px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;width:100%;max-width:400px;box-shadow:0 6px 24px rgba(31,58,95,.08)}
+.box h1{margin:0 0 4px;font-size:22px;color:var(--navy)}.box p{margin:0 0 18px;color:var(--mut)}
+#app{display:none;min-height:100vh;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:16px}header span{font-size:13px;opacity:.9}
+.wrap{display:flex;flex:1;min-height:0}
+nav{width:210px;background:#fff;border-right:1px solid var(--line);padding:10px 0;flex-shrink:0}
+nav a{display:block;padding:10px 18px;color:#334;cursor:pointer;border-left:4px solid transparent}
+nav a:hover{background:#f0f5fb}nav a.on{background:#e3eefb;border-left-color:var(--navy);font-weight:600}
+main{flex:1;padding:20px;min-width:0;overflow:auto}
+h2{margin:0 0 14px;color:var(--navy);font-size:20px}h3{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #b9c4d3;border-radius:6px;font:inherit;background:#fff;margin-bottom:10px}
+button,.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.08)}button.g{background:var(--ok)}button.r{background:var(--bad)}button.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}button.s{padding:4px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fff}th{background:#e3eefb;text-align:left;padding:8px;border:1px solid var(--line);font-size:12.5px}td{padding:8px;border:1px solid #e3e9f1;vertical-align:middle}
+.tblwrap{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;background:#7f8c8d;white-space:nowrap}
+.t-VC,.t-ok{background:var(--ok)}.t-OC,.t-blue{background:var(--blue)}.t-VD,.t-warn{background:var(--warn)}.t-OO,.t-bad{background:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.kpi b{font-size:24px;color:var(--navy);display:block}.kpi small{color:var(--mut)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.room{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}.room b{font-size:17px}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:12px}.msg.ok{background:#e7f5ed;color:#1b5e3a}.msg.err{background:#fdecea;color:#8e2a20}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:6px}.bars div{flex:1;background:var(--blue);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
+.muted{color:var(--mut)}.right{text-align:right}
+#toast{position:fixed;bottom:18px;right:18px;background:#1c2733;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+.menubtn{display:none}
+@media(max-width:760px){nav{position:fixed;left:-230px;top:0;bottom:0;z-index:5;width:220px;transition:.2s}nav.open{left:0}.menubtn{display:inline-block;padding:4px 10px}main{padding:12px}}
+@media print{header,nav,.noprint{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <h1>SIM Hotel Nusantara</h1>
+    <p>Sistem Informasi Manajemen Hotel Terintegrasi</p>
+    <div id="loginmsg"></div>
+    <div id="formlogin">
+      <label>Masuk sebagai (akun demo)</label>
+      <select id="lrole"></select>
+      <label>Kata sandi</label>
+      <input id="lpass" type="password" value="demo123">
+      <button style="width:100%" onclick="doLogin()">Masuk</button>
+      <p style="margin:14px 0 0;font-size:13px">Tamu baru? <a href="#" onclick="showReg();return false">Daftar akun tamu</a></p>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Kata sandi demo: <b>demo123</b>. Data tersimpan di browser (prototipe).</p>
+    </div>
+    <div id="formreg" style="display:none">
+      <label>Nama lengkap</label><input id="rnama">
+      <label>Email</label><input id="remail" type="email">
+      <label>No. telepon</label><input id="rtelp">
+      <label>Nomor identitas (KTP/Paspor)</label><input id="rktp">
+      <label>Kata sandi (min. 8 karakter)</label><input id="rpass" type="password">
+      <button style="width:100%" onclick="doReg()">Daftar</button>
+      <p style="margin:12px 0 0;font-size:13px"><a href="#" onclick="showLogin();return false">Kembali ke login</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div><button class="o menubtn s" onclick="document.querySelector('nav').classList.toggle('open')">☰</button> <b>SIM Hotel Nusantara</b></div>
+    <div><span id="who"></span> &nbsp; <button class="o s" onclick="logout()">Keluar</button></div>
+  </header>
+  <div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============ PENYIMPANAN ============ */
+const KEY='sim_hotel_v1';
+let DB;
+function seed(){
+  const d=iso(0);
+  return {
+    seq:100,
+    users:[
+      {id:1,nama:'Budi Santoso',email:'tamu@hotel.id',role:'Tamu',telp:'0812-1111',ktp:'7401000001'},
+      {id:2,nama:'Sinta Resepsionis',email:'resepsionis@hotel.id',role:'Resepsionis'},
+      {id:3,nama:'Kiki Kasir',email:'kasir@hotel.id',role:'Kasir'},
+      {id:4,nama:'Sari Supervisor HK',email:'spv@hotel.id',role:'Supervisor Housekeeping'},
+      {id:5,nama:'Rina Staf HK',email:'stafhk@hotel.id',role:'Staf Housekeeping'},
+      {id:6,nama:'Tono Teknisi',email:'teknisi@hotel.id',role:'Teknisi Maintenance'},
+      {id:7,nama:'Maya Manajer',email:'manajer@hotel.id',role:'Manajer Hotel'},
+      {id:8,nama:'Adit Admin',email:'admin@hotel.id',role:'Admin Sistem'},
+      {id:9,nama:'Fani F&B',email:'fnb@hotel.id',role:'Staf F&B'},
+      {id:10,nama:'Lala Laundry',email:'laundry@hotel.id',role:'Staf Laundry'},
+      {id:11,nama:'Ana Akuntan',email:'akuntan@hotel.id',role:'Akuntan'},
+      {id:12,nama:'Pandu Pemasaran',email:'pemasaran@hotel.id',role:'Staf Pemasaran'}
+    ],
+    tipe:[{id:1,nama:'Standard',kap:2,harga:450000},{id:2,nama:'Deluxe',kap:2,harga:750000},{id:3,nama:'Suite',kap:4,harga:1400000}],
+    kamar:[
+      {no:'101',tipe:1,lantai:1,st:'VC'},{no:'102',tipe:1,lantai:1,st:'OC'},{no:'103',tipe:1,lantai:1,st:'VD'},
+      {no:'105',tipe:2,lantai:1,st:'VC'},{no:'201',tipe:2,lantai:2,st:'VC'},{no:'202',tipe:2,lantai:2,st:'VC'},
+      {no:'203',tipe:2,lantai:2,st:'OO'},{no:'301',tipe:3,lantai:3,st:'VC'},{no:'302',tipe:3,lantai:3,st:'VC'}
+    ],
+    layanan:[{id:1,nama:'Laundry',kat:'Laundry',harga:85000},{id:2,nama:'Room Service - Makan',kat:'F&B',harga:60000},{id:3,nama:'Antar-jemput Bandara',kat:'Transport',harga:150000}],
+    promo:[{kode:'NUSA10',diskon:10,mulai:iso(-30),selesai:iso(60),aktif:true},{kode:'AKHIRTAHUN15',diskon:15,mulai:iso(-5),selesai:iso(30),aktif:true}],
+    res:[
+      {id:1,kode:'BK-0001',uid:1,tamu:'Budi Santoso',tipe:2,in:iso(0),out:iso(2),jml:2,promo:'',total:1500000,deposit:450000,st:'Terkonfirmasi',kamar:'',sumber:'Online'},
+      {id:2,kode:'BK-0002',uid:null,tamu:'Dewi Lestari',tipe:1,in:iso(-1),out:iso(1),jml:1,promo:'',total:900000,deposit:270000,st:'Check-in',kamar:'102',sumber:'Walk-in'},
+      {id:3,kode:'BK-0003',uid:1,tamu:'Budi Santoso',tipe:3,in:iso(7),out:iso(9),jml:3,promo:'NUSA10',total:2520000,deposit:756000,st:'Menunggu Pembayaran',kamar:'',sumber:'Online'}
+    ],
+    folio:[{rid:2,desc:'Kamar Standard 2 malam',amt:900000,jenis:'Kamar'}],
+    bayar:[{id:1,rid:2,amt:270000,metode:'QRIS',tgl:iso(-1),ket:'Deposit',rek:false},{id:2,rid:1,amt:450000,metode:'Virtual Account',tgl:iso(-1),ket:'Deposit',rek:false}],
+    pesan:[],
+    tugas:[{id:1,kamar:'103',staf:'',st:'Menunggu',hasil:''}],
+    rusak:[{id:1,kamar:'203',desc:'AC tidak dingin',prio:'Tinggi',st:'Dilaporkan',oleh:'Rina Staf HK'}],
+    ulasan:[{id:1,nama:'Anonim',rating:5,teks:'Kamar bersih dan staf ramah.'}]
+  };
+}
+function iso(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function load(){try{const s=localStorage.getItem(KEY);if(s){DB=JSON.parse(s);return}}catch(e){}DB=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function resetData(){if(confirm('Kembalikan semua data ke contoh awal?')){try{localStorage.removeItem(KEY)}catch(e){}DB=seed();toast('Data direset');go(view)}}
+function nid(){return ++DB.seq}
+
+/* ============ UTIL ============ */
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const nights=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/864e5));
+const tipeOf=id=>DB.tipe.find(t=>t.id==id)||{};
+const roomOf=no=>DB.kamar.find(k=>k.no==no);
+const STL={VC:'Vacant Clean',VD:'Vacant Dirty',OC:'Occupied',OO:'Out of Order'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tag(s){const m={'Terkonfirmasi':'blue','Check-in':'ok','Check-out':'','Dibatalkan':'bad','Menunggu Pembayaran':'warn','Menunggu':'warn','Dikerjakan':'blue','Selesai':'ok','Lulus':'ok','Gagal':'bad','Dilaporkan':'warn','Diproses':'blue','Diperbaiki':'ok','Diterima':'warn','Dikirim':'ok','Dicuci':'blue'};return `<span class="tag t-${m[s]??''}">${esc(s)}</span>`}
+function rtag(s){return `<span class="tag t-${s}">${STL[s]}</span>`}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+function folioOf(rid){const items=DB.folio.filter(f=>f.rid==rid);const tot=items.reduce((s,f)=>s+f.amt,0);const pay=DB.bayar.filter(p=>p.rid==rid).reduce((s,p)=>s+p.amt,0);const sub=tot,pajak=Math.round(sub*0.11);return{items,sub,pajak,total:sub+pajak,paid:pay,sisa:sub+pajak-pay}}
+function availability(tipe,a,b){
+  const rooms=DB.kamar.filter(k=>k.tipe==tipe&&k.st!='OO').length;
+  const used=DB.res.filter(r=>r.tipe==tipe&&['Terkonfirmasi','Check-in','Menunggu Pembayaran'].includes(r.st)&&r.in<b&&r.out>a).length;
+  return rooms-used;
+}
+function promoOf(kode){const p=DB.promo.find(p=>p.kode==(kode||'').toUpperCase()&&p.aktif&&p.mulai<=iso(0)&&p.selesai>=iso(0));return p}
+function table(h,rows){return `<div class="tblwrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="muted">Belum ada data.</td></tr>`}</table></div>`}
+
+/* ============ AUTENTIKASI ============ */
+let ME=null,view='';
+const ROLES=['Tamu','Resepsionis','Kasir','Supervisor Housekeeping','Staf Housekeeping','Teknisi Maintenance','Manajer Hotel','Admin Sistem','Staf F&B','Staf Laundry','Akuntan','Staf Pemasaran'];
+function initLogin(){$('lrole').innerHTML=ROLES.map(r=>`<option>${r}</option>`).join('')}
+function showReg(){$('formlogin').style.display='none';$('formreg').style.display='block';$('loginmsg').innerHTML=''}
+function showLogin(){$('formlogin').style.display='block';$('formreg').style.display='none'}
+function doLogin(){
+  const role=$('lrole').value,pw=$('lpass').value;
+  const u=DB.users.find(u=>u.role==role);
+  if(pw.length<1||(!u.pass&&pw!=='demo123')||(u.pass&&pw!==u.pass)){$('loginmsg').innerHTML='<div class="msg err">Kata sandi salah.</div>';return}
+  enter(u);
+}
+function doReg(){
+  const nama=$('rnama').value.trim(),email=$('remail').value.trim(),pw=$('rpass').value;
+  if(!nama||!/^\S+@\S+\.\S+$/.test(email)||pw.length<8){$('loginmsg').innerHTML='<div class="msg err">Lengkapi nama, email yang valid, dan kata sandi minimal 8 karakter.</div>';return}
+  if(DB.users.some(u=>u.email==email)){$('loginmsg').innerHTML='<div class="msg err">Email sudah terdaftar.</div>';return}
+  const u={id:nid(),nama,email,role:'Tamu',telp:$('rtelp').value,ktp:$('rktp').value,pass:pw};DB.users.push(u);save();enter(u);
+}
+function enter(u){ME=u;$('login').style.display='none';$('app').style.display='flex';$('who').textContent=u.nama+' · '+u.role;buildNav();go(MENU()[0][0])}
+function logout(){ME=null;$('app').style.display='none';$('login').style.display='flex';showLogin();$('loginmsg').innerHTML=''}
+
+/* ============ MENU PER PERAN ============ */
+const MENUS={
+ 'Tamu':[['cari','Cari Kamar & Reservasi'],['resaku','Reservasi Saya'],['layanan','Pesan Layanan'],['ulasan','Ulasan']],
+ 'Resepsionis':[['dash','Dashboard'],['walkin','Reservasi Walk-in'],['reslist','Daftar Reservasi'],['checkin','Check-in'],['checkout','Check-out'],['kamar','Status Kamar'],['layanan','Layanan Tamu']],
+ 'Kasir':[['folio','Folio & Pembayaran'],['invoice','Invoice'],['refund','Refund']],
+ 'Supervisor Housekeeping':[['tugas','Papan Tugas'],['inspeksi','Inspeksi Kamar'],['rusak','Laporan Kerusakan'],['kamar','Status Kamar']],
+ 'Staf Housekeeping':[['tugas','Tugas Saya'],['rusak','Laporan Kerusakan']],
+ 'Teknisi Maintenance':[['perbaikan','Daftar Perbaikan']],
+ 'Manajer Hotel':[['kpi','Dashboard KPI'],['promo','Tarif & Promo'],['laporan','Laporan']],
+ 'Admin Sistem':[['master','Data Kamar & Tipe'],['users','Pengguna & Hak Akses']],
+ 'Staf F&B':[['pesanan','Pesanan Room Service']],
+ 'Staf Laundry':[['pesanan','Pesanan Laundry']],
+ 'Akuntan':[['rekon','Rekonsiliasi Keuangan'],['laporan','Laporan Pendapatan']],
+ 'Staf Pemasaran':[['promo','Kampanye & Promo']]
+};
+const MENU=()=>MENUS[ME.role];
+function buildNav(){$('nav').innerHTML=MENU().map(m=>`<a data-v="${m[0]}" onclick="go('${m[0]}')">${m[1]}</a>`).join('')+'<a style="color:#8a94a3;font-size:12px" onclick="resetData()">↺ Reset data contoh</a>'}
+function go(v){view=v;document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==v));document.querySelector('nav').classList.remove('open');const f=V[v];$('main').innerHTML=f?f():'';window.scrollTo(0,0)}
+const msg=(t,k='ok')=>`<div class="msg ${k}">${t}</div>`;
+
+/* ============ HALAMAN ============ */
+const V={};
+
+/* ---- Tamu ---- */
+let S={};
+V.cari=()=>{
+  S.in=S.in||iso(1);S.out=S.out||iso(3);
+  let h=`<h2>Cari Kamar & Reservasi</h2><div class="card"><div class="row">
+   <div><label>Check-in</label><input type="date" id="ci" value="${S.in}" min="${iso(0)}"></div>
+   <div><label>Check-out</label><input type="date" id="co" value="${S.out}" min="${iso(1)}"></div>
+   <div><label>Jumlah tamu</label><input type="number" id="jt" min="1" max="6" value="${S.jt||2}"></div>
+   <div><label>Kode promo (opsional)</label><input id="pk" value="${S.pk||''}" placeholder="mis. NUSA10"></div></div>
+   <button onclick="doCari()">Cari ketersediaan</button></div><div id="hasil"></div>`;
+  return h;
+};
+function doCari(){
+  const a=$('ci').value,b=$('co').value,jt=+$('jt').value,pk=$('pk').value.trim();
+  if(!a||!b||b<=a){$('hasil').innerHTML=msg('Tanggal check-out harus setelah check-in.','err');return}
+  S.in=a;S.out=b;S.jt=jt;S.pk=pk;const p=promoOf(pk);
+  let h='';if(pk&&!p)h+=msg('Kode promo tidak valid atau sudah kadaluarsa.','err');if(p)h+=msg(`Promo ${p.kode}: diskon ${p.diskon}% diterapkan.`);
+  const n=nights(a,b);
+  h+='<div class="row">'+DB.tipe.map(t=>{const av=availability(t.id,a,b);const sub=t.harga*n*(p?1-p.diskon/100:1),tot=Math.round(sub*1.11);
+    const ok=av>0&&t.kap>=jt;
+    return `<div class="card"><h3>${t.nama}</h3><p class="muted">Kapasitas ${t.kap} tamu · tersedia ${av} kamar</p><p>${rp(t.harga)} / malam<br><b>${n} malam: ${rp(tot)}</b> <span class="muted">(termasuk pajak 11%)</span></p>
+    ${ok?`<button onclick="buatRes(${t.id},'${ME.role=='Tamu'?'Online':'Walk-in'}')">Reservasi</button>`:'<span class="muted">Tidak tersedia / kapasitas kurang</span>'}</div>`}).join('')+'</div>';
+  $('hasil').innerHTML=h;
+}
+function buatRes(tid,sumber,nama){
+  const t=tipeOf(tid),a=S.in,b=S.out,n=nights(a,b),p=promoOf(S.pk);
+  const sub=t.harga*n*(p?1-p.diskon/100:1),total=Math.round(sub*1.11);
+  const id=nid();const r={id,kode:'BK-'+String(id).padStart(4,'0'),uid:ME.role=='Tamu'?ME.id:null,tamu:nama||ME.nama,tipe:tid,in:a,out:b,jml:S.jt||2,promo:p?p.kode:'',total,deposit:Math.round(total*0.3),st:'Menunggu Pembayaran',kamar:'',sumber};
+  DB.res.push(r);save();toast('Reservasi dibuat: '+r.kode);
+  if(ME.role=='Tamu')go('resaku');else go('reslist');
+}
+V.resaku=()=>{
+  const rows=DB.res.filter(r=>r.uid==ME.id).map(r=>[r.kode,tipeOf(r.tipe).nama,r.in+' → '+r.out,rp(r.total),rp(r.deposit),tag(r.st),
+   (r.st=='Menunggu Pembayaran'?`<button class="g s" onclick="bayarDeposit(${r.id})">Bayar deposit</button> `:'')+(['Menunggu Pembayaran','Terkonfirmasi'].includes(r.st)?`<button class="r s" onclick="batalRes(${r.id})">Batalkan</button>`:'')]);
+  return `<h2>Reservasi Saya</h2>`+table(['Kode','Tipe','Tanggal','Total','Deposit','Status','Aksi'],rows)+`<div id="pay"></div>`;
+};
+function bayarDeposit(id){
+  const r=DB.res.find(x=>x.id==id);
+  $('pay').innerHTML=`<div class="card" style="margin-top:14px"><h3>Pembayaran deposit ${r.kode} (simulasi payment gateway)</h3><p>Tagihan: <b>${rp(r.deposit)}</b></p>
+  <label>Metode</label><select id="pm"><option>QRIS</option><option>Virtual Account</option><option>Kartu Kredit</option></select>
+  <button class="g" onclick="gw(${id},true)">Bayar sekarang (berhasil)</button> <button class="r" onclick="gw(${id},false)">Simulasikan gagal</button></div>`;
+}
+function gw(id,ok){
+  const r=DB.res.find(x=>x.id==id);
+  if(ok){r.st='Terkonfirmasi';DB.bayar.push({id:nid(),rid:id,amt:r.deposit,metode:$('pm').value,tgl:iso(0),ket:'Deposit',rek:false});toast('Pembayaran berhasil. e-voucher dikirim ke email.')}
+  else{r.st='Dibatalkan';toast('Pembayaran gagal. Reservasi dibatalkan otomatis.')}
+  save();go(view);
+}
+function batalRes(id){
+  const r=DB.res.find(x=>x.id==id);if(!confirm('Batalkan reservasi '+r.kode+'?'))return;
+  const paid=DB.bayar.filter(p=>p.rid==id&&p.amt>0).reduce((s,p)=>s+p.amt,0);
+  const ref=paid&&(new Date(r.in)-new Date(iso(0)))/864e5>=2;
+  r.st='Dibatalkan';
+  if(ref){DB.bayar.push({id:nid(),rid:id,amt:-paid,metode:'Refund',tgl:iso(0),ket:'Refund pembatalan (H-2 atau lebih)',rek:false});toast('Dibatalkan. Refund '+rp(paid)+' diproses.')}
+  else toast(paid?'Dibatalkan. Deposit tidak dapat dikembalikan (kurang dari H-2).':'Reservasi dibatalkan.');
+  save();go(view);
+}
+V.layanan=()=>{
+  const isTamu=ME.role=='Tamu';
+  const stays=DB.res.filter(r=>r.st=='Check-in'&&(!isTamu||r.uid==ME.id));
+  return `<h2>${isTamu?'Pesan Layanan Tambahan':'Layanan Tamu'}</h2>`+(stays.length?`<div class="card"><div class="row">
+   <div><label>Reservasi (sedang menginap)</label><select id="lr">${stays.map(r=>`<option value="${r.id}">${r.kode} · ${esc(r.tamu)} · kamar ${r.kamar}</option>`).join('')}</select></div>
+   <div><label>Layanan</label><select id="ll">${DB.layanan.map(l=>`<option value="${l.id}">${l.nama} — ${rp(l.harga)}</option>`).join('')}</select></div>
+   <div><label>Jumlah</label><input type="number" id="lq" value="1" min="1"></div></div><button onclick="pesanLayanan()">Pesan</button></div>`:msg('Belum ada tamu yang sedang menginap (lakukan check-in terlebih dahulu).','err'))
+   +`<h3>Riwayat pesanan</h3>`+table(['Reservasi','Layanan','Qty','Status'],DB.pesan.filter(p=>!isTamu||DB.res.find(r=>r.id==p.rid&&r.uid==ME.id)).map(p=>[DB.res.find(r=>r.id==p.rid).kode,DB.layanan.find(l=>l.id==p.lid).nama,p.qty,tag(p.st)]));
+};
+function pesanLayanan(){
+  const rid=+$('lr').value,lid=+$('ll').value,q=Math.max(1,+$('lq').value||1),l=DB.layanan.find(x=>x.id==lid);
+  DB.pesan.push({id:nid(),rid,lid,qty:q,st:'Diterima'});DB.folio.push({rid,desc:`${l.nama} x${q}`,amt:l.harga*q,jenis:'Layanan'});save();toast('Pesanan dicatat dan ditambahkan ke folio.');go(view);
+}
+V.ulasan=()=>{
+  const done=DB.res.filter(r=>r.uid==ME.id&&r.st=='Check-out');
+  return `<h2>Ulasan</h2><div class="card">${done.length?`<label>Rating</label><select id="rt"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label>Komentar</label><textarea id="rk" rows="3"></textarea><button onclick="kirimUlasan()">Kirim ulasan</button>`:'<span class="muted">Ulasan dapat diberikan setelah check-out.</span>'}</div>`+table(['Nama','Rating','Komentar'],DB.ulasan.map(u=>[esc(u.nama),'★'.repeat(u.rating),esc(u.teks)]));
+};
+function kirimUlasan(){DB.ulasan.push({id:nid(),nama:ME.nama,rating:+$('rt').value,teks:$('rk').value});save();toast('Terima kasih atas ulasan Anda.');go(view)}
+
+/* ---- Resepsionis ---- */
+V.dash=()=>{
+  const c=s=>DB.kamar.filter(k=>k.st==s).length,arr=DB.res.filter(r=>r.in==iso(0)&&['Terkonfirmasi','Menunggu Pembayaran'].includes(r.st)).length,dep=DB.res.filter(r=>r.out==iso(0)&&r.st=='Check-in').length;
+  return `<h2>Dashboard Front Office</h2><div class="kpis"><div class="kpi"><b>${arr}</b><small>Kedatangan hari ini</small></div><div class="kpi"><b>${dep}</b><small>Keberangkatan hari ini</small></div><div class="kpi"><b>${c('OC')}</b><small>Kamar terisi</small></div><div class="kpi"><b>${c('VC')}</b><small>Siap dijual</small></div><div class="kpi"><b>${c('VD')}</b><small>Perlu dibersihkan</small></div><div class="kpi"><b>${c('OO')}</b><small>Out of order</small></div></div>`+V.kamar(true);
+};
+V.walkin=()=>{
+  return `<h2>Reservasi Walk-in</h2><div class="card"><label>Nama tamu</label><input id="wn" placeholder="Nama sesuai identitas">${V.cari().replace('<h2>Cari Kamar & Reservasi</h2>','')}</div>`;
+};
+const _buat=buatRes;buatRes=function(tid,s){if(ME.role=='Resepsionis'){const n=($('wn')?.value||'').trim();if(!n){toast('Isi nama tamu terlebih dahulu');return}return _buat(tid,'Walk-in',n)}return _buat(tid,s)};
+V.reslist=()=>`<h2>Daftar Reservasi</h2>`+table(['Kode','Tamu','Tipe','Tanggal','Kamar','Sumber','Status','Aksi'],DB.res.map(r=>[r.kode,esc(r.tamu),tipeOf(r.tipe).nama,r.in+' → '+r.out,r.kamar||'-',r.sumber,tag(r.st),
+  (r.st=='Menunggu Pembayaran'?`<button class="g s" onclick="konfDep(${r.id})">Terima deposit</button> `:'')+(['Menunggu Pembayaran','Terkonfirmasi'].includes(r.st)?`<button class="r s" onclick="batalRes(${r.id})">Batalkan</button>`:'')]));
+function konfDep(id){const r=DB.res.find(x=>x.id==id);r.st='Terkonfirmasi';DB.bayar.push({id:nid(),rid:id,amt:r.deposit,metode:'Tunai',tgl:iso(0),ket:'Deposit',rek:false});save();toast('Deposit diterima.');go(view)}
+V.checkin=()=>{
+  const list=DB.res.filter(r=>r.st=='Terkonfirmasi'&&r.in<=iso(0));
+  return `<h2>Check-in</h2>`+(list.length?list.map(r=>{const rooms=DB.kamar.filter(k=>k.tipe==r.tipe&&k.st=='VC');
+   return `<div class="card"><h3>${r.kode} · ${esc(r.tamu)}</h3><p class="muted">${tipeOf(r.tipe).nama} · ${r.in} → ${r.out} · ${r.jml} tamu</p>
+   ${rooms.length?`<div class="row"><div><label>Nomor identitas tamu</label><input id="id${r.id}" placeholder="KTP/Paspor"></div><div><label>Pilih kamar (Vacant Clean)</label><select id="km${r.id}">${rooms.map(k=>`<option>${k.no}</option>`).join('')}</select></div></div><button onclick="doCheckin(${r.id})">Check-in</button>`:msg('Tidak ada kamar Vacant Clean untuk tipe ini.','err')}</div>`}).join(''):'<div class="card muted">Tidak ada reservasi terkonfirmasi yang siap check-in hari ini. (Reservasi harus berstatus Terkonfirmasi — terima deposit di Daftar Reservasi.)</div>');
+};
+function doCheckin(id){
+  if(!$('id'+id).value.trim()){toast('Nomor identitas wajib diisi');return}
+  const r=DB.res.find(x=>x.id==id),no=$('km'+id).value,k=roomOf(no),t=tipeOf(r.tipe);
+  r.kamar=no;r.st='Check-in';k.st='OC';DB.folio.push({rid:id,desc:`Kamar ${t.nama} ${nights(r.in,r.out)} malam${r.promo?' (promo '+r.promo+')':''}`,amt:Math.round(r.total/1.11),jenis:'Kamar'});save();toast('Check-in berhasil, kamar '+no+' terisi.');go(view);
+}
+V.checkout=()=>{
+  const list=DB.res.filter(r=>r.st=='Check-in');
+  return `<h2>Check-out</h2>`+(list.length?list.map(r=>{const f=folioOf(r.id);
+   return `<div class="card"><h3>${r.kode} · ${esc(r.tamu)} · kamar ${r.kamar}</h3>
+   <p>Total tagihan ${rp(f.total)} · Dibayar ${rp(f.paid)} · <b>Sisa ${rp(f.sisa)}</b></p>
+   ${f.sisa>0?`<span class="muted">Sisa tagihan harus dilunasi di Kasir sebelum check-out.</span>`:`<button class="g" onclick="doCheckout(${r.id})">Check-out</button>`}</div>`}).join(''):'<div class="card muted">Tidak ada tamu yang sedang menginap.</div>');
+};
+function doCheckout(id){
+  const r=DB.res.find(x=>x.id==id);if(folioOf(id).sisa>0){toast('Masih ada sisa tagihan');return}
+  r.st='Check-out';roomOf(r.kamar).st='VD';DB.tugas.push({id:nid(),kamar:r.kamar,staf:'',st:'Menunggu',hasil:''});save();toast('Check-out selesai. Tugas housekeeping dibuat otomatis.');go(view);
+}
+V.kamar=(embed)=>{
+  const can=['Resepsionis','Supervisor Housekeeping'].includes(ME.role);
+  return (embed===true?'':'<h2>Status Kamar</h2>')+`<div class="rooms">${DB.kamar.map(k=>`<div class="room"><b>${k.no}</b> <span class="muted">${tipeOf(k.tipe).nama}</span><br>${rtag(k.st)}
+   ${can&&k.st!='OC'?`<br><select style="margin:8px 0 0;font-size:12px;padding:4px" onchange="setKamar('${k.no}',this.value)">${Object.keys(STL).filter(s=>s!='OC').map(s=>`<option value="${s}" ${s==k.st?'selected':''}>${STL[s]}</option>`).join('')}</select>`:''}</div>`).join('')}</div>`;
+};
+function setKamar(no,s){roomOf(no).st=s;save();toast('Status kamar '+no+' diperbarui.')}
+
+/* ---- Kasir ---- */
+V.folio=()=>{
+  const list=DB.res.filter(r=>['Check-in','Terkonfirmasi'].includes(r.st));
+  return `<h2>Folio & Pembayaran</h2>`+(list.length?list.map(r=>{const f=folioOf(r.id);
+   return `<div class="card"><h3>${r.kode} · ${esc(r.tamu)} ${tag(r.st)}</h3>`+table(['Rincian','Jumlah'],f.items.map(i=>[esc(i.desc),rp(i.amt)]).concat([['Pajak 11%',rp(f.pajak)],['<b>Total</b>','<b>'+rp(f.total)+'</b>'],['Sudah dibayar',rp(f.paid)],['<b>Sisa</b>','<b>'+rp(f.sisa)+'</b>']]))+
+   (r.st=='Check-in'&&f.sisa>0?`<div class="row" style="margin-top:10px"><div><label>Jumlah bayar</label><input type="number" id="pa${r.id}" value="${f.sisa}"></div><div><label>Metode</label><select id="pm${r.id}"><option>Tunai</option><option>Kartu</option><option>QRIS</option></select></div></div><button class="g" onclick="catatBayar(${r.id})">Catat pembayaran</button>`:'')+`</div>`}).join(''):'<div class="card muted">Belum ada folio aktif.</div>');
+};
+function catatBayar(id){const a=+$('pa'+id).value;if(!(a>0)){toast('Jumlah tidak valid');return}DB.bayar.push({id:nid(),rid:id,amt:a,metode:$('pm'+id).value,tgl:iso(0),ket:'Pelunasan',rek:false});save();toast('Pembayaran dicatat.');go(view)}
+V.invoice=()=>{
+  const list=DB.res.filter(r=>['Check-in','Check-out'].includes(r.st));
+  return `<h2>Invoice</h2>`+table(['Reservasi','Tamu','Total','Status','Aksi'],list.map(r=>[r.kode,esc(r.tamu),rp(folioOf(r.id).total),tag(r.st),`<button class="s" onclick="cetak(${r.id})">Tampilkan / cetak</button>`]))+`<div id="inv"></div>`;
+};
+function cetak(id){
+  const r=DB.res.find(x=>x.id==id),f=folioOf(id);
+  $('inv').innerHTML=`<div class="card" style="margin-top:14px"><h3>INVOICE ${r.kode}</h3><p>Hotel Nusantara<br>Tamu: ${esc(r.tamu)} · Kamar ${r.kamar||'-'}<br>${r.in} s.d. ${r.out} · Tanggal terbit ${iso(0)}</p>`+
+  table(['Rincian','Jumlah'],f.items.map(i=>[esc(i.desc),rp(i.amt)]).concat([['Pajak 11%',rp(f.pajak)],['<b>Total</b>','<b>'+rp(f.total)+'</b>'],['Dibayar',rp(f.paid)],['Sisa',rp(f.sisa)]]))+`<button class="noprint" style="margin-top:10px" onclick="window.print()">Cetak</button></div>`;
+}
+V.refund=()=>{
+  const rows=DB.bayar.filter(p=>p.amt<0).map(p=>[DB.res.find(r=>r.id==p.rid).kode,p.tgl,rp(-p.amt),esc(p.ket)]);
+  return `<h2>Refund</h2><div class="card muted">Refund otomatis dibuat saat reservasi dibatalkan H-2 atau lebih sebelum check-in. Daftar refund yang telah diproses:</div>`+table(['Reservasi','Tanggal','Jumlah','Keterangan'],rows);
+};
+
+/* ---- Housekeeping ---- */
+V.tugas=()=>{
+  const spv=ME.role=='Supervisor Housekeeping';
+  const rows=DB.tugas.filter(t=>spv||t.staf==ME.nama||t.staf==='').map(t=>[t.kamar,roomOf(t.kamar)?rtag(roomOf(t.kamar).st):'',t.staf||'<span class="muted">belum ditugaskan</span>',tag(t.st),
+   spv?(t.st=='Menunggu'?`<select id="sf${t.id}" style="width:auto;margin:0 4px 0 0"><option>Rina Staf HK</option><option>Doni Staf HK</option></select><button class="s" onclick="assign(${t.id})">Tugaskan</button>`:''):
+   (t.st=='Menunggu'&&t.staf==ME.nama?`<button class="s" onclick="mulai(${t.id})">Mulai</button>`:t.st=='Dikerjakan'?`<button class="g s" onclick="selesai(${t.id})">Selesai</button>`:'')]);
+  return `<h2>${spv?'Papan Tugas Housekeeping':'Tugas Saya'}</h2>`+(spv?`<div class="card"><div class="row"><div><label>Buat tugas manual — kamar</label><select id="tk">${DB.kamar.map(k=>`<option>${k.no}</option>`).join('')}</select></div><div style="align-self:end"><button onclick="addTugas()">Buat tugas</button></div></div></div>`:'')+table(['Kamar','Status kamar','Staf','Status tugas','Aksi'],rows);
+};
+function addTugas(){DB.tugas.push({id:nid(),kamar:$('tk').value,staf:'',st:'Menunggu',hasil:''});save();go(view)}
+function assign(id){DB.tugas.find(t=>t.id==id).staf=$('sf'+id).value;save();toast('Staf ditugaskan.');go(view)}
+function mulai(id){DB.tugas.find(t=>t.id==id).st='Dikerjakan';save();go(view)}
+function selesai(id){DB.tugas.find(t=>t.id==id).st='Selesai';save();toast('Pembersihan selesai, menunggu inspeksi.');go(view)}
+V.inspeksi=()=>{
+  const list=DB.tugas.filter(t=>t.st=='Selesai');
+  return `<h2>Inspeksi Kamar</h2>`+(list.length?list.map(t=>`<div class="card"><h3>Kamar ${t.kamar}</h3><p class="muted">Dikerjakan oleh ${esc(t.staf)}</p>
+   ${['Tempat tidur rapi','Kamar mandi bersih','Lantai bersih','Amenities lengkap'].map((c,i)=>`<label style="display:flex;gap:8px;align-items:center;color:#1c2733"><input type="checkbox" style="width:auto;margin:0" id="c${t.id}_${i}" checked> ${c}</label>`).join('')}
+   <button class="g" style="margin-top:8px" onclick="inspeksi(${t.id})">Simpan hasil inspeksi</button></div>`).join(''):'<div class="card muted">Belum ada kamar yang menunggu inspeksi.</div>');
+};
+function inspeksi(id){
+  const t=DB.tugas.find(x=>x.id==id);let ok=0;for(let i=0;i<4;i++)if($(`c${id}_${i}`).checked)ok++;
+  if(ok==4){t.st='Lulus';roomOf(t.kamar).st='VC';toast('Lulus inspeksi. Kamar siap dijual (Vacant Clean).')}
+  else{t.st='Gagal';DB.tugas.push({id:nid(),kamar:t.kamar,staf:'',st:'Menunggu',hasil:''});toast('Inspeksi gagal. Tugas pembersihan ulang dibuat.')}
+  save();go(view);
+}
+V.rusak=()=>{
+  return `<h2>Laporan Kerusakan</h2><div class="card"><div class="row"><div><label>Kamar</label><select id="rk">${DB.kamar.map(k=>`<option>${k.no}</option>`).join('')}</select></div><div><label>Prioritas</label><select id="rp"><option>Rendah</option><option>Sedang</option><option>Tinggi</option></select></div></div>
+  <label>Deskripsi kerusakan</label><textarea id="rd" rows="2"></textarea><button onclick="lapor()">Kirim laporan</button></div>`+
+  table(['Kamar','Deskripsi','Prioritas','Pelapor','Status'],DB.rusak.map(d=>[d.kamar,esc(d.desc),d.prio,esc(d.oleh),tag(d.st)]));
+};
+function lapor(){const d=$('rd').value.trim();if(!d){toast('Isi deskripsi kerusakan');return}const no=$('rk').value;DB.rusak.push({id:nid(),kamar:no,desc:d,prio:$('rp').value,st:'Dilaporkan',oleh:ME.nama});const k=roomOf(no);if(k.st!='OC')k.st='OO';save();toast('Laporan dikirim. Kamar diblokir (Out of Order).');go(view)}
+V.perbaikan=()=>`<h2>Daftar Perbaikan</h2>`+table(['Kamar','Deskripsi','Prioritas','Pelapor','Status','Aksi'],DB.rusak.map(d=>[d.kamar,esc(d.desc),d.prio,esc(d.oleh),tag(d.st),
+  d.st=='Dilaporkan'?`<button class="s" onclick="stRusak(${d.id},'Diproses')">Mulai kerjakan</button>`:d.st=='Diproses'?`<button class="g s" onclick="stRusak(${d.id},'Diperbaiki')">Tandai selesai</button>`:'']));
+function stRusak(id,s){const d=DB.rusak.find(x=>x.id==id);d.st=s;if(s=='Diperbaiki'){const k=roomOf(d.kamar);if(k.st=='OO'){k.st='VD';DB.tugas.push({id:nid(),kamar:d.kamar,staf:'',st:'Menunggu',hasil:''})}toast('Perbaikan selesai. Kamar menjadi Vacant Dirty dan dibuat tugas pembersihan.')}save();go(view)}
+
+/* ---- Manajer / Pemasaran ---- */
+function income(){return DB.bayar.reduce((s,p)=>s+p.amt,0)}
+V.kpi=()=>{
+  const total=DB.kamar.length,occ=DB.kamar.filter(k=>k.st=='OC').length,sold=DB.res.filter(r=>['Check-in','Check-out'].includes(r.st));
+  const rev=income(),rt=DB.ulasan.length?(DB.ulasan.reduce((s,u)=>s+u.rating,0)/DB.ulasan.length).toFixed(1):'-';
+  const days=[-6,-5,-4,-3,-2,-1,0].map(n=>{const d=iso(n);return{d:d.slice(5),v:DB.kamar.length?(DB.res.filter(r=>['Check-in','Check-out'].includes(r.st)&&r.in<=d&&r.out>d).length/total*100):0}});
+  return `<h2>Dashboard Manajer</h2><div class="kpis"><div class="kpi"><b>${Math.round(occ/total*100)}%</b><small>Okupansi saat ini</small></div><div class="kpi"><b>${rp(rev)}</b><small>Pendapatan tercatat</small></div><div class="kpi"><b>${sold.length}</b><small>Reservasi menginap/selesai</small></div><div class="kpi"><b>${rt}</b><small>Rating rata-rata</small></div></div>
+  <div class="card"><h3>Okupansi 7 hari terakhir (%)</h3><div class="bars" style="margin-bottom:22px">${days.map(x=>`<div style="height:${Math.max(2,x.v*1.3)}px" title="${Math.round(x.v)}%"><span>${x.d}</span></div>`).join('')}</div></div>`;
+};
+V.promo=()=>{
+  const edit=['Manajer Hotel','Staf Pemasaran'].includes(ME.role);
+  return `<h2>${ME.role=='Staf Pemasaran'?'Kampanye & Promo':'Tarif & Promo'}</h2>`+(ME.role!='Staf Pemasaran'?`<h3>Tarif dasar tipe kamar</h3>`+table(['Tipe','Kapasitas','Tarif / malam'],DB.tipe.map(t=>[t.nama,t.kap,`<input type="number" value="${t.harga}" style="width:140px;margin:0" onchange="setTarif(${t.id},this.value)">`])):'')+
+  `<h3 style="margin-top:16px">Promo</h3>`+table(['Kode','Diskon','Periode','Aktif',''],DB.promo.map(p=>[p.kode,p.diskon+'%',p.mulai+' s.d. '+p.selesai,p.aktif?'Ya':'Tidak',edit?`<button class="s o" onclick="togPromo('${p.kode}')">${p.aktif?'Nonaktifkan':'Aktifkan'}</button>`:'']))+
+  (edit?`<div class="card" style="margin-top:14px"><h3>Tambah promo</h3><div class="row"><div><label>Kode</label><input id="pk1"></div><div><label>Diskon (%)</label><input id="pd" type="number" min="1" max="90"></div><div><label>Mulai</label><input id="pm1" type="date" value="${iso(0)}"></div><div><label>Selesai</label><input id="ps" type="date" value="${iso(30)}"></div></div><button onclick="addPromo()">Simpan promo</button></div>`:'');
+};
+function setTarif(id,v){if(+v>0){DB.tipe.find(t=>t.id==id).harga=+v;save();toast('Tarif diperbarui.')}}
+function togPromo(k){const p=DB.promo.find(x=>x.kode==k);p.aktif=!p.aktif;save();go(view)}
+function addPromo(){const k=$('pk1').value.trim().toUpperCase(),d=+$('pd').value;if(!k||!(d>0)||DB.promo.some(p=>p.kode==k)){toast('Kode kosong/duplikat atau diskon tidak valid');return}DB.promo.push({kode:k,diskon:d,mulai:$('pm1').value,selesai:$('ps').value,aktif:true});save();go(view)}
+V.laporan=()=>{
+  const rows=DB.res.filter(r=>r.st!='Dibatalkan').map(r=>[r.kode,esc(r.tamu),tipeOf(r.tipe).nama,r.in,tag(r.st),rp(folioOf(r.id).paid)]);
+  return `<h2>Laporan Okupansi & Pendapatan</h2><div class="kpis"><div class="kpi"><b>${rp(income())}</b><small>Total pendapatan bersih (setelah refund)</small></div><div class="kpi"><b>${DB.kamar.filter(k=>k.st=='OC').length}/${DB.kamar.length}</b><small>Kamar terisi</small></div></div>`+table(['Reservasi','Tamu','Tipe','Check-in','Status','Dibayar'],rows)+`<button class="noprint" style="margin-top:12px" onclick="window.print()">Cetak / simpan PDF</button> <button class="o noprint" style="margin-top:12px" onclick="exportCsv()">Ekspor CSV</button>`;
+};
+function exportCsv(){
+  const rows=[['Kode','Tamu','Tipe','Check-in','Check-out','Status','Dibayar']].concat(DB.res.map(r=>[r.kode,r.tamu,tipeOf(r.tipe).nama,r.in,r.out,r.st,folioOf(r.id).paid]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan_hotel.csv';a.click();
+}
+
+/* ---- Admin ---- */
+V.master=()=>`<h2>Data Kamar & Tipe Kamar</h2><h3>Tipe kamar</h3>`+table(['Tipe','Kapasitas','Tarif'],DB.tipe.map(t=>[t.nama,t.kap,rp(t.harga)]))+
+ `<h3 style="margin-top:16px">Kamar</h3>`+table(['Nomor','Tipe','Lantai','Status',''],DB.kamar.map(k=>[k.no,tipeOf(k.tipe).nama,k.lantai,rtag(k.st),k.st!='OC'?`<button class="r s" onclick="delKamar('${k.no}')">Hapus</button>`:'']))+
+ `<div class="card" style="margin-top:14px"><h3>Tambah kamar</h3><div class="row"><div><label>Nomor</label><input id="kn"></div><div><label>Tipe</label><select id="kt">${DB.tipe.map(t=>`<option value="${t.id}">${t.nama}</option>`).join('')}</select></div><div><label>Lantai</label><input id="kl" type="number" value="1"></div></div><button onclick="addKamar()">Simpan</button></div>`;
+function addKamar(){const n=$('kn').value.trim();if(!n||roomOf(n)){toast('Nomor kosong atau sudah ada');return}DB.kamar.push({no:n,tipe:+$('kt').value,lantai:+$('kl').value,st:'VC'});save();go(view)}
+function delKamar(n){if(DB.res.some(r=>r.kamar==n&&r.st=='Check-in')){toast('Kamar sedang dipakai');return}if(confirm('Hapus kamar '+n+'?')){DB.kamar=DB.kamar.filter(k=>k.no!=n);save();go(view)}}
+V.users=()=>`<h2>Pengguna & Hak Akses</h2>`+table(['Nama','Email','Peran'],DB.users.map(u=>[esc(u.nama),esc(u.email),`<select style="margin:0" onchange="setRole(${u.id},this.value)">${ROLES.map(r=>`<option ${r==u.role?'selected':''}>${r}</option>`).join('')}</select>`]));
+function setRole(id,r){DB.users.find(u=>u.id==id).role=r;save();toast('Peran diperbarui.')}
+
+/* ---- F&B / Laundry / Akuntan ---- */
+V.pesanan=()=>{
+  const kat=ME.role=='Staf Laundry'?'Laundry':'F&B';
+  const rows=DB.pesan.filter(p=>DB.layanan.find(l=>l.id==p.lid).kat==kat).map(p=>{const r=DB.res.find(x=>x.id==p.rid);const l=DB.layanan.find(x=>x.id==p.lid);
+   const nxt=kat=='Laundry'?{Diterima:'Dicuci',Dicuci:'Dikirim'}:{Diterima:'Dikirim'};
+   return [r.kode,'Kamar '+r.kamar,l.nama,p.qty,tag(p.st),nxt[p.st]?`<button class="s" onclick="stPesan(${p.id},'${nxt[p.st]}')">→ ${nxt[p.st]}</button>`:''];});
+  return `<h2>${kat=='Laundry'?'Pesanan Laundry':'Pesanan Room Service'}</h2>`+table(['Reservasi','Kamar','Layanan','Qty','Status','Aksi'],rows);
+};
+function stPesan(id,s){DB.pesan.find(p=>p.id==id).st=s;save();go(view)}
+V.rekon=()=>{
+  const rows=DB.bayar.map(p=>[DB.res.find(r=>r.id==p.rid).kode,p.tgl,p.metode,esc(p.ket),rp(p.amt),p.rek?'<span class="tag t-ok">Cocok</span>':`<button class="s" onclick="rekon(${p.id})">Tandai cocok</button>`]);
+  const tot=DB.bayar.reduce((s,p)=>s+p.amt,0),ok=DB.bayar.filter(p=>p.rek).reduce((s,p)=>s+p.amt,0);
+  return `<h2>Rekonsiliasi Transaksi Keuangan</h2><div class="kpis"><div class="kpi"><b>${rp(tot)}</b><small>Total transaksi</small></div><div class="kpi"><b>${rp(ok)}</b><small>Sudah direkonsiliasi</small></div><div class="kpi"><b>${rp(tot-ok)}</b><small>Selisih / belum dicocokkan</small></div></div>`+table(['Reservasi','Tanggal','Metode','Keterangan','Jumlah','Rekonsiliasi'],rows);
+};
+function rekon(id){DB.bayar.find(p=>p.id==id).rek=true;save();go(view)}
+
+/* ============ MULAI ============ */
+load();initLogin();
+</script>
+</body>
+</html>
